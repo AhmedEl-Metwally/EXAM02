@@ -12,51 +12,74 @@ namespace EXAM02
             IQuestionService questionService = new QuestionService();
             ISubjectService subjectService = new SubjectService();
 
+            Console.WriteLine("Enter Subject Id: ");
+            int subjectId = int.Parse(Console.ReadLine());
 
-            // === Example 1: Final Exam ===
-            var subject1 = subjectService.CreateSubject(1, "C# Programming");
-            var finalExam = new FinalExam(30);
+            Console.WriteLine("Enter Subject Name: ");
+            string subjectName = Console.ReadLine();
 
-            questionService.AddQuestion(finalExam, new TrueOrFalseQuestion("Q1", "C# is OOP?", 5, true));
-            questionService.AddQuestion(finalExam, new MCQQuestion("Q2", "Best IDE?", 5,
-                new List<Answer>
+            var subject = subjectService.CreateSubject(subjectId,subjectName);
+
+            Console.WriteLine("Enter Exam Duration (minutes): ");
+            int time = int.Parse(Console.ReadLine());
+
+            Console.WriteLine("Enter Exam Type (1 = Final, 2 = Practical): ");
+            int examType = int.Parse(Console.ReadLine());
+
+            Exam exam = examType ==1  ?  new FinalExam(time) : new PracticalExam(time);
+
+            Console.WriteLine("How many questions? ");
+            int questionCount = int.Parse(Console.ReadLine());
+
+            for (int i = 1; i <= questionCount; i++)
+            {
+                Console.WriteLine($"\n--- Create Question {i} ---");
+                Console.WriteLine("Enter Question Header: ");
+                string header = Console.ReadLine();
+
+                Console.WriteLine("Enter Question Body: ");
+                string body = Console.ReadLine();
+
+                Console.WriteLine("Enter Question Mark: ");
+                int mark = int.Parse(Console.ReadLine());
+
+                Console.WriteLine("Choose Question Type (1 = True/False, 2 = MCQ): ");
+                int questionType = int.Parse(Console.ReadLine());
+
+                if (questionType == 1)
                 {
-                    new Answer(1, "Visual Studio"),
-                    new Answer(2, "VS Code"),
-                    new Answer(3, "Eclipse")
-                }, 1));
+                    Console.WriteLine("Enter correct answer (1 = True, 2 = False): ");
+                    int right = int.Parse(Console.ReadLine());
 
-            examService.AssignExam(subject1, finalExam);
-            examService.StartExam(subject1);
+                    var question = new TrueOrFalseQuestion(header, body, mark, right == 1);
+                    questionService.AddQuestion(exam, question);
+                }
+                else if (questionType == 2)
+                {
+                    List<Answer> answers = new List<Answer>();
+                    Console.WriteLine("How many options? ");
+                    int options = int.Parse(Console.ReadLine());
+
+                    for (int j = 1; j <= options; j++)
+                    {
+                        Console.WriteLine($"Enter option {j}: ");
+                        string optionText = Console.ReadLine();
+                        answers.Add(new Answer(j,optionText));
+                    }
+
+                    Console.WriteLine("Enter correct Answer Id: ");
+                    int rightAnswerId = int.Parse(Console.ReadLine());
+
+                    var question = new MCQQuestion(header, body, mark, answers, rightAnswerId);
+                    questionService.AddQuestion(exam, question);
+
+                }
+            }
+
+            examService.AssignExam(subject, exam);
 
             Console.WriteLine("\n==============================\n");
-
-            // === Example 2: Practical Exam ===
-            var subject2 = subjectService.CreateSubject(2, "SQL Basics");
-            var practicalExam = new PracticalExam(20);
-
-            questionService.AddQuestion(practicalExam, new MCQQuestion("Q1", "Which SQL command is used to retrieve data?", 5,
-                new List<Answer>
-                {
-                    new Answer(1, "INSERT"),
-                    new Answer(2, "SELECT"),
-                    new Answer(3, "DELETE")
-                }, 2));
-
-            examService.AssignExam(subject2, practicalExam);
-            examService.StartExam(subject2);
-
-
-            Console.WriteLine("\n==============================\n");
-
-            // ===== Summary =====
-            int finalGrade = finalExam.Evaluate();  
-
-            Console.WriteLine("=== Summary ===");
-            Console.WriteLine($"Final Exam Grade: {finalGrade}/{finalExam.Questions.Sum(q => q.Mark)}");
-            Console.WriteLine("Practical Exam Completed (Check Correct Answers Above)");
-
-
+            examService.StartExam(subject);
 
             Console.ReadKey();
 
